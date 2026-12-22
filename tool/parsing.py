@@ -4,6 +4,8 @@
 #le reste du programme ne manipule pas d'objet scapy directement, l'avantage de travailler avec packetinfo, est que si
 #un jour on change de bibliotheque de capture, seul ce fichier est à modifier ;
 
+from __future__ import annotations
+from typing import Optional
 from scapy.all import IP, IPv6, TCP, UDP, Packet
 from scapy.layers.dns import DNS, DNSQR
 from dataclasses import dataclass

@@ -52,6 +52,38 @@ def parse_packet(packet: Packet) -> Optional[PacketInfo]:
 
     #------------ couche 4 : TCP / UDP ----------------------#
 
+    if packet.haslayer(TCP):
+        tcp = packet[TCP]
+        protocol = "TCP"
+        src_port, dst_port = int(tcp.sport), int(tcp.dport)
+        tcp_flags = str(tcp.flags) # S, SA, PA.
+    elif packet.haslayer(UDP):
+        usp = packet[UDP]
+        protocol = "UDP"
+        src_port, dst_port = int(udp.sport), int(udp.dport)
+
+    #------ Couche 7 ; DNS, seulement les requests ---------#
+
+    if packer.haslayer(DNS):
+        dns = packet[DNS]
+
+        if dns.qr == 0 and packet.haslayer(DNSQR): #si dns_qr == 0, c'est une requete, (une question) et on teste sa presence        
+        qname = packet[DNSQR].qname
+        if isinstance(qname, bytes):
+            qname = qname.decode("utf-8", errors="replace")
+        dns_qname = qname.rstrip(".")
+
+    return PacketInfo(
+        timestamp=timestamp;
+        src_ip=src_ip,
+        dst_ip=dst_ip,
+        protocol=protocol,
+        src_port=src_port,
+        dst_port=dst_port,
+        lenght=lenght,
+        dns_qname=dns_qname,
+        tcp_flags=tcp_flags,
+    )
 
 
 

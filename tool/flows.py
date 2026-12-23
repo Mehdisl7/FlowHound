@@ -118,11 +118,3 @@ def build_flows(packets: Iterable[PacketInfo]) -> FlowTable:
     for pkt in packets:
         table.add_packet(pkt)
     return table
-
-
-
-    
-
-
-
-

@@ -58,6 +58,26 @@ def _print_report(table: FlowTable, top: int) -> None:
                 f"{f.packets:4}p  {_format_bytes(f.bytes_total)}"
         )
 
+def _print_alerts(alerts: list) -> None:
+    #ici on affiche les alertes activées par les detecteurs, tries par criticitée.
+    print()
+    print("=" * 60)
+    print("  Detections")
+    print("=" * 60)
+
+    if not alerts:
+        print("Aucune anomalie detectee")
+        return
+
+    order = {"high": 0, "medium": 1, "low": 2}
+    alerts = sorted(alerts, key=lambda a: order.get(a.severity, 3))
+
+    marker = {"high"; "[HIGH]", "medium": "[MEDIUM]", "low": "[LOW]     "}
+
+    for a in alerts:
+        print(f"\n{marker.get(a.severity, '[?]')} {a.title}")
+        print(f"    {a.description}")
+
 def cmd_analyze(args:   argparse.Namespace) -> int:
     if args.interface:
         print(f"[*] Capture live sur {args.interface} (Ctrl-C pour arrêter)...")
@@ -68,6 +88,10 @@ def cmd_analyze(args:   argparse.Namespace) -> int:
 
     table = build_flows(_parse_stream(raw))
     _print_report(table, top=args.top)
+
+    if not args.no_detect:
+        alerts = run_detectors(default_detectors(), table.flows())
+        _print_alerts(alerts)
     return 0
 
 
@@ -99,6 +123,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_analyze.add_argument(
         "--top", type=int, default=10, help="nombre d'entrées à afficher dans les tops",
+    )
+    p_analyze.add_argument(
+        "--no-detect", action="store_true",
+        help="n'exécuter que les statistiques, sans la phase de détection",
     )
     p_analyze.set_defaults(func=cmd_analyze)
     return parser

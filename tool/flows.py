@@ -10,6 +10,8 @@ from .parsing import Packetinfo
 
 #type de la clef de flux normalisée. On trie donc les deux extrémités pour que les clefs (A, B) && (B, A) donnent la meme clef
 
+FlowKey = Tuple[str, Optional[int], str, Optional[int], str]
+
 def make_flow_key(pkt: Packetinfo) -> Tuple[FlowKey, bool]:
     #on va donc comparer (ip, port)
 
@@ -45,6 +47,7 @@ class Flow:
     #on va detecter les regulatité temporelle, (on les gardes dans l'ordre d'arrivé).
 
     timestamps: list[float] = field(default_factory=list)
+    dns_qnames: list[str] = field(default_factory=list) #nom de domaine, necessaire pour l'outil de detection dns tunneling
 
     def add(self, pkt: PacketInfo, is_forward: bool) -> None:
         #on integre un paquet dans les stats du flux
@@ -59,6 +62,8 @@ class Flow:
             self.bytes_backward += pkt.lenght
         self.last_seen = pkt.timestamp
         self.timestamps.append(pkt.timestamp)
+        if pkt.dns_qname:
+            self.dns_qnames.append(pkt.dns_qname)
 
     @property
     def duration(self) -> float:

@@ -149,7 +149,7 @@ domain.
 ## Installation
 
 ```bash
-git clone git@github.com:YOUR-USERNAME/flowhound.git
+git clone git@github.com:Mehdisl7/flowhound.git
 cd flowhound
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
